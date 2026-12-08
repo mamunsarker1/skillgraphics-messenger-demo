@@ -1,0 +1,474 @@
+[
+ {
+  "username": "anondo",
+  "name": "Anondo Kumar Shill",
+  "role": "Sr. QC",
+  "team": "QC Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "abir",
+  "name": "Abir Hasan Nirob",
+  "role": "Trainer & Associate QC",
+  "team": "QC Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "abdul-aziz",
+  "name": "Abdul Aziz (Najir)",
+  "role": "Associate QC",
+  "team": "QC Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "manirul",
+  "name": "Manirul Islam",
+  "role": "Associate SL",
+  "team": "QC Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "shimul",
+  "name": "Shimul Kumar",
+  "role": "QC Trainee",
+  "team": "QC Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "mottaleb",
+  "name": "Mottaleb",
+  "role": "APM-QC",
+  "team": "QC Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "imran",
+  "name": "Imran Hossain",
+  "role": "Asst. QC",
+  "team": "QC Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "afsar",
+  "name": "Afsar Ali",
+  "role": "Associate QC",
+  "team": "QC Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "sagor",
+  "name": "Sagor Ali",
+  "role": "Associate SL",
+  "team": "QC Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "abu-sayed",
+  "name": "Abu Sayed Islam",
+  "role": "QC Trainee",
+  "team": "QC Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "ershad",
+  "name": "Ershad",
+  "role": "Associate QC",
+  "team": "QC Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "sumon-saha",
+  "name": "Sumon Chandra Saha",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "moinul",
+  "name": "Md. Moinul Islam",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "sumon-das",
+  "name": "Sumon Chandra Das",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "mominul",
+  "name": "Md. Mominul Islam",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "khairul",
+  "name": "Md. Khairul Islam",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "abdur-rahim",
+  "name": "Md. Abdur Rahim",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "sadhon",
+  "name": "Sadhon Chandra Ray",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "zahidul",
+  "name": "Zahidul Islam",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "taiyab",
+  "name": "Taiyab Ali",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "anwar",
+  "name": "Anwar Hossain",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "mostafizur",
+  "name": "Mostafizur Rahaman",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "sabbir",
+  "name": "Md. Sabbir Hossain",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "rezaul",
+  "name": "Md. Rezaul Karim",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "shajahan",
+  "name": "Md. Shajahan Mia",
+  "role": "Advance Designer",
+  "team": "Advanced Graphic Designer Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "khalek",
+  "name": "Md. Khalek Hossain",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "weadul",
+  "name": "Md. Weadul Mia",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "arif",
+  "name": "Md. Arif Hossain",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "mamunur-rasid",
+  "name": "Md. Mamunur Rasid",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": true
+ },
+ {
+  "username": "masud",
+  "name": "Md. Masud Rana",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "tareq",
+  "name": "Md. Tareq Hossain",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "raisul",
+  "name": "Md. Raisul Hasan",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "topu",
+  "name": "Sree Topu Chandra",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "shiju",
+  "name": "Md. Shiju Mia",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "al-amin",
+  "name": "Md. Al-Amin",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "sohag",
+  "name": "Md. Sohag",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Morning",
+  "admin": false
+ },
+ {
+  "username": "alhaz",
+  "name": "Md Alhaz Hossain",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "hemel",
+  "name": "Hemel Hasan",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "ratan",
+  "name": "Md. Ratan Mia",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "yousuf",
+  "name": "Yousuf Ali",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "ahad",
+  "name": "Md. Ahad Ali",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "ebrahim",
+  "name": "Md. Ebrahim Hossain",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "anisur",
+  "name": "Md. Anisur",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "rakibul-rakib",
+  "name": "Rakibul Hasan Rakib",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "bipul",
+  "name": "Md Bipul Hossain",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "ismail",
+  "name": "Md. Ismail Hossain",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "kawsar",
+  "name": "Md. Kawsar Ahmed",
+  "role": "Senior Designer",
+  "team": "Senior Graphic Designer Team",
+  "shift": "Night",
+  "admin": false
+ },
+ {
+  "username": "rashedul",
+  "name": "Md. Rashedul Islam",
+  "role": "Project P2M",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "jobayer",
+  "name": "Md. Jobayer",
+  "role": "Project P2M",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "ayub",
+  "name": "Md. Ayub Ali",
+  "role": "Project P2M",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "anishur",
+  "name": "Md. Anishur Rahman",
+  "role": "Project P2M",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "kabil",
+  "name": "Md. Kabil Mia",
+  "role": "Project P2M",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "apurbo",
+  "name": "Apurbo Chakroborty",
+  "role": "Project P2M",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "forhad",
+  "name": "Md. Forhad Islam",
+  "role": "Project P2M",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "wakil",
+  "name": "Md. Wakil Rayhan",
+  "role": "Project P2M",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "alomgir",
+  "name": "Md Alomgir Hossain",
+  "role": "Project P2M",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "raihan",
+  "name": "Raihan Ali",
+  "role": "Senior Designer",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "mamun-sheikh",
+  "name": "Md. Mamun Sheikh",
+  "role": "QC Trainee",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ },
+ {
+  "username": "hamidur",
+  "name": "Md. Hamidur Rahman",
+  "role": "QC Trainee",
+  "team": "Fix Evening (Project P2M)",
+  "shift": "Evening",
+  "admin": false
+ }
+]

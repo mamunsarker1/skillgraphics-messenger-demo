@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SkillGraphics Office Messenger</title>
+<style>
+:root{--brand:#5b5bd6;--mint:#00b894;--bg:#e9edf5;--panel:#fff;--line:#e2e7f0;--ink:#141a2a;--muted:#68738c;--bubble-me:#5b5bd6;--bubble-them:#eef1f8;--hover:#f0f3fa;--active:#e7e9fb;--top:#fff}
+[data-theme=dark]{--bg:#0b0e16;--panel:#151926;--line:#262d42;--ink:#eef1fb;--muted:#9aa5c0;--bubble-them:#232a3f;--hover:#1d2336;--active:#262c4d;--top:#121627}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);height:100dvh}
+button{font:inherit;cursor:pointer}input{font:inherit}
+#login{display:flex;align-items:center;justify-content:center;height:100%}
+.card{background:var(--panel);padding:32px;border-radius:18px;box-shadow:0 18px 50px rgba(20,26,60,.16);width:min(92vw,380px)}
+.card h1{font-size:22px;margin:0 0 4px}.card p{color:var(--muted);margin:0 0 20px;font-size:14px}
+.card label{font-size:13px;color:var(--muted);display:block;margin:12px 0 4px}
+.card input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:11px 16px;width:100%;margin-top:18px;font-weight:600}
+.err{color:#d63031;font-size:13px;min-height:18px;margin-top:10px}
+#app{display:none;height:100%;grid-template-columns:340px 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.top{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--top)}
+.top h2{margin:0;font-size:17px}.me{font-size:12px;color:var(--muted);margin-top:2px}
+.tools{display:flex;gap:6px;margin-top:10px}.tools button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px}
+.tools button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+#search{width:100%;margin-top:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+#list{overflow-y:auto;flex:1}
+.row{display:flex;gap:10px;padding:11px 16px;cursor:pointer;align-items:center}.row:hover{background:var(--hover)}.row.on{background:var(--active)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;position:relative}
+.dot{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#b2bec3;border:2px solid var(--panel)}.dot.on{background:var(--mint)}
+.row .nm{font-weight:600;font-size:14px}.row .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.badge{margin-left:auto;background:var(--brand);color:#fff;border-radius:999px;font-size:11px;padding:2px 8px;font-weight:700}
+main{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+#chead{padding:12px 18px;background:var(--top);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+#chead .nm{font-weight:700}#chead .sub{font-size:12px;color:var(--muted)}
+#chead .sp{flex:1}#chead button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:13px}
+#msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:68%;padding:9px 13px;border-radius:16px;background:var(--bubble-them);align-self:flex-start;word-wrap:break-word;white-space:pre-wrap}
+.b.me{background:var(--bubble-me);color:#fff;align-self:flex-end}
+.b .t{font-size:10px;opacity:.65;margin-top:3px;text-align:right}
+.b img{max-width:260px;border-radius:10px;display:block}
+#typing{padding:0 18px;font-size:12px;color:var(--muted);height:18px}
+#composer{display:flex;gap:8px;padding:12px;background:var(--top);border-top:1px solid var(--line);align-items:center}
+#composer input[type=text]{flex:1;padding:11px 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink)}
+#composer button{border:0;background:var(--panel);color:var(--ink);font-size:19px;padding:6px}
+#send{background:var(--brand)!important;color:#fff!important;border-radius:50%;width:42px;height:42px;font-size:17px!important}
+#emoji{display:none;padding:8px 14px;background:var(--top);border-top:1px solid var(--line);font-size:21px}
+#emoji span{cursor:pointer;padding:2px}
+.empty{margin:auto;color:var(--muted);text-align:center;padding:30px}
+.modal{position:fixed;inset:0;background:rgba(10,14,30,.55);display:none;align-items:center;justify-content:center;z-index:9}
+@media(max-width:760px){#app{grid-template-columns:1fr}aside{display:flex}main{display:none}body.chatting aside{display:none}body.chatting main{display:flex}#back{display:inline-block!important}}
+#back{display:none}
+</style></head><body>
+
+<div id="login"><div class="card">
+<h1>💬 SkillGraphics</h1><p>Office Messenger — sign in with your username</p>
+<label>Username</label><input id="lu" autocomplete="username" placeholder="e.g. mottaleb">
+<label>Password</label><input id="lp" type="password" autocomplete="current-password">
+<button class="btn" id="lbtn">Sign in</button><div class="err" id="lerr"></div>
+</div></div>
+
+<div id="app">
+<aside>
+<div class="top"><h2>💬 Chats</h2><div class="me" id="me"></div>
+<input id="search" placeholder="Search employees…">
+<div class="tools"><button data-f="all" class="on">All</button><button data-f="unread">🔔 Unread</button>
+<button id="theme">🌙</button><button id="logout">Logout</button></div></div>
+<div id="list"></div>
+</aside>
+<main>
+<div id="chead"><button id="back">←</button><div><div class="nm" id="cnm">Select a chat</div><div class="sub" id="csub"></div></div>
+<div class="sp"></div><button id="reset" style="display:none">Reset password</button></div>
+<div id="msgs"><div class="empty">👈 Choose an employee to start messaging</div></div>
+<div id="typing"></div>
+<div id="emoji"></div>
+<div id="composer">
+<button id="attach" title="Attach file">📎</button><input type="file" id="file" hidden>
+<button id="emojibtn">😊</button>
+<input type="text" id="text" placeholder="Type a message…">
+<button id="send">➤</button></div>
+</main></div>
+
+<div class="modal" id="pwmodal"><div class="card">
+<h1>🔐 Set your password</h1><p id="pwnote">First login — please change the default password.</p>
+<label>Current password</label><input id="pcur" type="password">
+<label>New password (min 6 characters)</label><input id="pnew" type="password">
+<label>Repeat new password</label><input id="pnew2" type="password">
+<button class="btn" id="pwbtn">Save password</button><div class="err" id="pwerr"></div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let me=null,users=[],peer=null,lastId=0,filter='all',timer=null;
+const PALETTE=["#0a7ea4","#c2255c","#e8590c","#2f9e44","#7048e8","#d6336c","#1098ad","#5f3dc4","#f08c00","#1971c2","#a61e4d","#087f5b"];
+const color=u=>PALETTE[[...u].reduce((a,c)=>a+c.charCodeAt(0),0)%PALETTE.length];
+const initials=n=>n.replace(/^(Md\.?|Sree)\s+/i,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opts={}){const r=await fetch(path,{headers:{'Content-Type':'application/json'},...opts});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Error');return d;}
+
+async function login(){
+  $('lerr').textContent='';
+  try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});
+  me=d.user;enter();}catch(e){$('lerr').textContent=e.message;}
+}
+$('lbtn').onclick=login;$('lp').onkeydown=e=>{if(e.key==='Enter')login();};
+
+function enter(){
+  $('login').style.display='none';$('app').style.display='grid';
+  $('me').textContent=`${me.name} · ${me.role}${me.admin?' · Admin':''}`;
+  if(me.mustChange)$('pwmodal').style.display='flex';
+  refresh();clearInterval(timer);timer=setInterval(tick,2500);
+}
+$('pwbtn').onclick=async()=>{
+  $('pwerr').textContent='';
+  if($('pnew').value!==$('pnew2').value){$('pwerr').textContent='New passwords do not match';return;}
+  try{await api('/api/change-password',{method:'POST',body:JSON.stringify({current:$('pcur').value,next:$('pnew').value})});
+  me.mustChange=false;$('pwmodal').style.display='none';alert('Password changed ✅');}
+  catch(e){$('pwerr').textContent=e.message;}
+};
+$('logout').onclick=async()=>{await api('/api/logout',{method:'POST'});location.reload();};
+$('theme').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark';};
+document.querySelectorAll('.tools button[data-f]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tools button[data-f]').forEach(x=>x.classList.remove('on'));b.classList.add('on');filter=b.dataset.f;renderList();});
+$('search').oninput=renderList;
+$('back').onclick=()=>document.body.classList.remove('chatting');
+
+async function refresh(){try{users=(await api('/api/users')).users;renderList();}catch(e){}}
+function renderList(){
+  const q=$('search').value.toLowerCase();
+  let list=users.filter(u=>(!q||u.name.toLowerCase().includes(q)||u.username.includes(q))&&(filter!=='unread'||u.unread>0));
+  list.sort((a,b)=>(b.lastAt-a.lastAt)||a.name.localeCompare(b.name));
+  $('list').innerHTML=list.map(u=>`<div class="row ${peer===u.username?'on':''}" onclick="openChat('${u.username}')">
+    <div class="av" style="background:${color(u.username)}">${initials(u.name)}<span class="dot ${u.online?'on':''}"></span></div>
+    <div><div class="nm">${esc(u.name)}${u.admin?' 👑':''}</div>
+    <div class="sub">${u.lastBody?esc(u.lastBody):esc(u.role+' · '+u.shift+' shift')}</div></div>
+    ${u.unread?`<span class="badge">${u.unread}</span>`:''}</div>`).join('')||'<div class="empty">No employees found</div>';
+}
+window.openChat=async u=>{
+  peer=u;lastId=0;document.body.classList.add('chatting');
+  const p=users.find(x=>x.username===u);
+  $('cnm').textContent=p.name;$('csub').textContent=`${p.role} · ${p.team} · ${p.shift} shift · ${p.online?'🟢 Online':'⚪ Offline'}`;
+  $('reset').style.display=me.admin?'':'none';
+  $('msgs').innerHTML='';renderList();await loadMsgs();
+};
+$('reset').onclick=async()=>{
+  if(!peer||!confirm('Reset password for '+peer+' back to the default?'))return;
+  try{const d=await api('/api/admin/reset',{method:'POST',body:JSON.stringify({username:peer})});
+  alert('Password reset. Default password: '+d.defaultPassword);}catch(e){alert(e.message);}
+};
+function bubble(m){
+  const mine=m.from_user===me.username;
+  const time=new Date(m.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  let inner='';
+  if(m.file_name){inner+=m.file_mime&&m.file_mime.startsWith('image/')
+    ?`<a href="/api/file?id=${m.id}" target="_blank"><img src="/api/file?id=${m.id}"></a>`
+    :`<a href="/api/file?id=${m.id}" target="_blank" style="color:inherit">📎 ${esc(m.file_name)}</a>`;}
+  if(m.body)inner+=esc(m.body);
+  return `<div class="b ${mine?'me':''}">${inner}<div class="t">${time}${mine?(m.read_at?' ✓✓':' ✓'):''}</div></div>`;
+}
+async function loadMsgs(){
+  if(!peer)return;
+  try{const d=await api(`/api/messages?with=${peer}&after=${lastId}`);
+    if(d.messages.length){const box=$('msgs');
+      if(lastId===0)box.innerHTML='';
+      box.insertAdjacentHTML('beforeend',d.messages.map(bubble).join(''));
+      lastId=d.messages[d.messages.length-1].id;box.scrollTop=box.scrollHeight;}
+    const p=users.find(x=>x.username===peer);
+    $('typing').textContent=d.typing?`${p?p.name:peer} is typing…`:'';
+  }catch(e){}
+}
+async function tick(){await refresh();await loadMsgs();
+  if(peer){const p=users.find(x=>x.username===peer);
+    if(p)$('csub').textContent=`${p.role} · ${p.team} · ${p.shift} shift · ${p.online?'🟢 Online':'⚪ Offline'}`;}}
+async function send(payload){
+  if(!peer){alert('Select a chat first');return;}
+  try{await api('/api/messages',{method:'POST',body:JSON.stringify({to:peer,...payload})});await loadMsgs();refresh();}
+  catch(e){alert(e.message);}
+}
+$('send').onclick=()=>{const v=$('text').value.trim();if(!v)return;$('text').value='';send({body:v});};
+$('text').onkeydown=e=>{if(e.key==='Enter')$('send').click();};
+let typingAt=0;
+$('text').oninput=()=>{if(peer&&Date.now()-typingAt>2000){typingAt=Date.now();
+  api('/api/typing',{method:'POST',body:JSON.stringify({to:peer})}).catch(()=>{});}};
+$('attach').onclick=()=>$('file').click();
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;
+  if(f.size>3e6){alert('File too large (max 3 MB)');return;}
+  const r=new FileReader();r.onload=()=>send({fileName:f.name,fileMime:f.type,fileData:r.result.split(',')[1]});
+  r.readAsDataURL(f);$('file').value='';};
+const EMO=['😊','😂','👍','🙏','✅','🎨','📁','🔍','⏳','💪','🤝','👀','📊','🛠️','❤️','🔥'];
+$('emoji').innerHTML=EMO.map(e=>`<span onclick="document.getElementById('text').value+='${e}';document.getElementById('text').focus()">${e}</span>`).join('');
+$('emojibtn').onclick=()=>{$('emoji').style.display=$('emoji').style.display==='block'?'none':'block';};
+
+// resume session
+api('/api/me').then(d=>{me=d.user;enter();}).catch(()=>{});
+</script></body></html>

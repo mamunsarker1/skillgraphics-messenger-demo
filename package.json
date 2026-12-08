@@ -1,0 +1,1 @@
+{"description":"SkillGraphics Office Messenger — private 1:1 office messenger with login","engines":{"node":">=22.5"},"main":"server.js","name":"skillgraphics-messenger","scripts":{"start":"node server.js"},"version":"1.0.0"}
