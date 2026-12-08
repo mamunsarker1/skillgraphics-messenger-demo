@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>SkillGraphics Office Messenger — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --brand:#5b5bd6; --brand-2:#4343b8; --mint:#00b894; --amber:#f5a623;
+    --bg:#e9edf5; --panel:#ffffff; --panel-2:#f4f6fb; --line:#e2e7f0;
+    --ink:#141a2a; --muted:#68738c; --faint:#98a2ba;
+    --bubble-me:#5b5bd6; --bubble-them:#eef1f8; --hover:#f0f3fa; --active:#e7e9fb;
+    --shadow:0 18px 50px rgba(20,26,60,.16); --top:#ffffff;
+  }
+  [data-theme="dark"]{
+    --bg:#0b0e16; --panel:#151926; --panel-2:#1a1f30; --line:#262d42;
+    --ink:#eef1fb; --muted:#9aa5c0; --faint:#6b7694;
+    --bubble-me:#5b5bd6; --bubble-them:#232a3f; --hover:#1d2336; --active:#262c4d;
+    --shadow:0 18px 50px rgba(0,0,0,.5); --top:#121627;
+  }
+  html,body{height:100%}
+  body{
+    font-family:"Manrope",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:36px}
+  input,textarea{font-family:inherit;color:inherit}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  svg{display:block}
+
+  .app{height:100dvh;display:flex;flex-direction:column}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    height:62px;flex:0 0 62px;background:var(--top);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:16px;padding:0 18px;z-index:30;
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .logo{
+    width:40px;height:40px;border-radius:12px;flex:0 0 40px;display:grid;place-items:center;
+    background:var(--brand);color:#fff;font-family:"Sora",sans-serif;font-weight:800;font-size:17px;
+    box-shadow:0 6px 16px rgba(91,91,214,.4);
+  }
+  .brand h1{font-family:"Sora",sans-serif;font-size:16.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .brand h1 span{color:var(--brand)}
+  .brand small{display:block;font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  .demo-pill{
+    font-size:10.5px;font-weight:800;letter-spacing:.14em;color:#8a5a00;background:#ffe9b8;
+    padding:4px 9px;border-radius:99px;flex:0 0 auto;
+  }
+  [data-theme="dark"] .demo-pill{color:#ffd97a;background:#3a2f10}
+  .top-search{
+    margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--panel-2);
+    border:1px solid var(--line);border-radius:99px;padding:0 14px;height:40px;width:min(320px,34vw);
+    color:var(--faint);
+  }
+  .top-search input{border:0;outline:0;background:none;width:100%;font-size:13.5px;font-weight:600}
+  .top-search input::placeholder{color:var(--faint)}
+  .icon-btn{
+    width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted);
+    background:var(--panel-2);border:1px solid var(--line);flex:0 0 40px;transition:.15s;
+  }
+  .icon-btn:hover{color:var(--brand);border-color:var(--brand)}
+  .me{display:flex;align-items:center;gap:10px;padding-left:4px}
+  .my-avatar-btn{position:relative;border-radius:50%;padding:0;flex:0 0 auto;line-height:0}
+  .my-avatar-btn:hover .avatar{outline:2px solid var(--brand);outline-offset:2px}
+  .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .cam-badge{
+    position:absolute;right:-3px;bottom:-3px;width:19px;height:19px;border-radius:50%;
+    background:var(--brand);color:#fff;display:grid;place-items:center;border:2px solid var(--top);
+  }
+  .me .who .change-photo{color:var(--brand);font-weight:800}
+  .me .who{text-align:right;line-height:1.15}
+  .me .who b{font-size:13.5px;display:block}
+  .me .who span{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap}
+
+  /* ---------- avatars / presence ---------- */
+  .avatar{
+    border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:0 0 auto;
+    position:relative;font-family:"Sora",sans-serif;
+  }
+  .avatar .dot{
+    position:absolute;right:-1px;bottom:-1px;width:26%;height:26%;min-width:11px;min-height:11px;
+    border-radius:50%;border:2.5px solid var(--panel);
+  }
+  .dot.online{background:#22c55e}.dot.away{background:var(--amber)}.dot.offline{background:#aab3c5}
+
+  /* ---------- layout ---------- */
+  .shell{flex:1;display:grid;grid-template-columns:348px minmax(0,1fr) 304px;min-height:0}
+
+  /* ---------- left: chat list ---------- */
+  .sidebar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .side-head{padding:16px 18px 10px;display:flex;align-items:center;justify-content:space-between}
+  .side-head h2{font-family:"Sora",sans-serif;font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .side-head .count{font-size:11.5px;font-weight:800;color:var(--brand);background:var(--active);padding:3px 9px;border-radius:99px}
+  .tabs{display:flex;gap:6px;padding:2px 14px 12px}
+  .tab{padding:7px 12px;white-space:nowrap;border-radius:99px;font-size:12.5px;font-weight:800;color:var(--muted);background:var(--panel-2);transition:.15s}
+  .tab.on{background:var(--brand);color:#fff}
+  .chat-list{overflow-y:auto;padding:0 8px 14px;flex:1}
+  .chat-item{
+    width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:11px 10px;
+    border-radius:16px;transition:background .13s;position:relative;
+  }
+  .chat-item:hover{background:var(--hover)}
+  .chat-item.on{background:var(--active)}
+  .chat-item .meta{flex:1;min-width:0}
+  .chat-item .row1{display:flex;align-items:baseline;gap:8px}
+  .chat-item .name{font-weight:800;font-size:14px;line-height:1.28;flex:1;min-width:0;overflow-wrap:break-word}
+  .chat-item .time{font-size:11px;font-weight:700;color:var(--faint);flex:0 0 auto}
+  .chat-item.unread .time{color:var(--brand)}
+  .chat-item .row2{display:flex;align-items:center;gap:8px;margin-top:2px}
+  .chat-item .preview{font-size:12.8px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+  .chat-item.unread .preview{color:var(--ink);font-weight:800}
+  .badge{
+    min-width:21px;height:21px;padding:0 6px;border-radius:99px;background:var(--brand);color:#fff;
+    font-size:11px;font-weight:800;display:grid;place-items:center;flex:0 0 auto;
+  }
+  .presence-txt{font-size:11px;font-weight:700;color:var(--faint)}
+  .presence-txt.on{color:#16a34a}
+  .empty-list{padding:34px 20px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:600}
+
+  /* ---------- center: conversation ---------- */
+  .convo{display:flex;flex-direction:column;min-height:0;background:var(--panel-2);position:relative}
+  .convo-head{
+    background:var(--panel);border-bottom:1px solid var(--line);padding:10px 18px;
+    display:flex;align-items:center;gap:12px;z-index:5;
+  }
+  .convo-head .who{flex:1;min-width:0}
+  .convo-head .who b{font-size:15.5px;display:block;line-height:1.28;overflow-wrap:break-word}
+  .convo-head .who span{font-size:12px;font-weight:700;color:var(--muted)}
+  .convo-head .who span.on{color:#16a34a}
+  .head-actions{display:flex;gap:8px}
+  .back-btn{display:none}
+  .pinned{
+    display:flex;align-items:center;gap:10px;background:var(--panel);border-bottom:1px solid var(--line);
+    padding:8px 18px;font-size:12.8px;font-weight:700;color:var(--muted);text-align:left;width:100%;
+  }
+  .pinned b{color:var(--brand);font-size:11px;letter-spacing:.08em;text-transform:uppercase;flex:0 0 auto}
+  .pinned span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .messages{flex:1;overflow-y:auto;padding:20px 26px 12px;display:flex;flex-direction:column;gap:3px}
+  .day{
+    align-self:center;font-size:11px;font-weight:800;color:var(--muted);background:var(--panel);
+    border:1px solid var(--line);padding:4px 13px;border-radius:99px;margin:4px 0 14px;
+  }
+  .msg{display:flex;gap:9px;max-width:72%;margin-top:9px;align-items:flex-end}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .msg .avatar{margin-bottom:2px}
+  .msg .stack{min-width:0}
+  .msg .sender{font-size:11.5px;font-weight:800;color:var(--muted);margin:0 4px 3px}
+  .msg.me .sender{text-align:right}
+  .bubble{
+    padding:10px 14px;border-radius:19px;font-size:14.3px;line-height:1.45;font-weight:550;
+    background:var(--bubble-them);border-bottom-left-radius:6px;word-wrap:break-word;white-space:pre-wrap;
+  }
+  .msg.me .bubble{background:var(--bubble-me);color:#fff;border-radius:19px;border-bottom-right-radius:6px}
+  .bubble a{color:inherit;text-decoration:underline;font-weight:800}
+  .stamp{font-size:10.8px;font-weight:700;color:var(--faint);margin:4px 4px 0;display:flex;gap:5px;align-items:center}
+  .msg.me .stamp{justify-content:flex-end}
+  .ticks{color:var(--faint);letter-spacing:-3px;font-size:11px}
+  .reactions{display:flex;gap:5px;flex-wrap:wrap;margin:5px 4px 0}
+  .msg.me .reactions{justify-content:flex-end}
+  .reaction{
+    display:inline-flex;align-items:center;gap:4px;min-height:25px;padding:2px 9px;border-radius:99px;
+    background:var(--panel);border:1px solid var(--line);font-size:13px;line-height:1;transition:.13s;
+  }
+  .reaction b{font-size:11px;color:var(--muted)}
+  .reaction:hover{border-color:var(--brand);transform:translateY(-1px)}
+  .reaction.mine{background:var(--active);border-color:var(--brand)}
+  .reaction.mine b{color:var(--brand)}
+  .ticks.read{color:#2f9e6e}
+  /* image message: a design banner preview */
+  .img-card{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--panel);width:min(340px,74vw)}
+  .img-art{
+    height:190px;position:relative;overflow:hidden;color:#fff;padding:20px;
+    background:linear-gradient(135deg,#0d3b4c 0%,#0a7ea4 58%,#00b894 130%);
+  }
+  .img-art::before,.img-art::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+  .img-art::before{width:190px;height:190px;right:-60px;top:-80px}
+  .img-art::after{width:110px;height:110px;right:36px;bottom:-58px;background:rgba(255,209,102,.35)}
+  .img-art small{font-size:10.5px;font-weight:800;letter-spacing:.22em;opacity:.85}
+  .img-art h3{font-family:"Sora",sans-serif;font-size:34px;line-height:1.02;margin-top:6px;position:relative;z-index:1}
+  .img-art h3 em{font-style:normal;color:#ffd166}
+  .img-art p{font-size:12px;font-weight:700;opacity:.9;margin-top:7px;position:relative;z-index:1}
+  .img-cap{padding:9px 13px;font-size:12.5px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+  /* file message */
+  .file-card{
+    display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);
+    border-radius:16px;padding:12px 14px;width:min(330px,74vw);text-align:left;transition:.15s;
+  }
+  .file-card:hover{border-color:var(--brand)}
+  .file-ico{
+    width:44px;height:44px;border-radius:12px;flex:0 0 44px;display:grid;place-items:center;
+    font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff;font-family:"Sora",sans-serif;
+  }
+  .file-card .fmeta{flex:1;min-width:0}
+  .file-card .fmeta b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .file-card .fmeta span{font-size:11.5px;color:var(--muted);font-weight:700}
+  .file-card .dl{color:var(--brand)}
+  /* typing */
+  .typing{display:flex;gap:9px;align-items:flex-end;margin-top:12px}
+  .typing .tb{background:var(--bubble-them);border-radius:19px;border-bottom-left-radius:6px;padding:13px 16px;display:flex;gap:5px}
+  .typing .tb i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.1s infinite}
+  .typing .tb i:nth-child(2){animation-delay:.18s}.typing .tb i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,70%,100%{opacity:.3;transform:translateY(0)}35%{opacity:1;transform:translateY(-3px)}}
+
+  /* composer */
+  .composer{background:var(--panel);border-top:1px solid var(--line);padding:12px 16px 8px;position:relative}
+  .composer-row{display:flex;align-items:flex-end;gap:8px}
+  .round-btn{
+    width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--muted);
+    background:var(--panel-2);border:1px solid var(--line);flex:0 0 42px;transition:.15s;
+  }
+  .round-btn:hover{color:var(--brand);border-color:var(--brand)}
+  .input-wrap{
+    flex:1;min-width:0;display:flex;align-items:center;background:var(--panel-2);border:1px solid var(--line);
+    border-radius:24px;padding:4px 6px 4px 17px;min-height:46px;
+  }
+  .input-wrap:focus-within{border-color:var(--brand)}
+  .input-wrap textarea{
+    flex:1;min-width:0;border:0;outline:0;background:none;resize:none;font-size:14.3px;font-weight:550;
+    max-height:110px;line-height:1.4;padding:7px 0;
+  }
+  .input-wrap textarea::placeholder{color:var(--faint)}
+  .send-btn{
+    width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;
+    flex:0 0 38px;transition:.15s;opacity:.35;pointer-events:none;
+  }
+  .send-btn.ready{opacity:1;pointer-events:auto}
+  .send-btn.ready:hover{background:var(--brand-2)}
+  .composer-note{text-align:center;font-size:11px;font-weight:700;color:var(--faint);padding-top:7px}
+  .emoji-pop{
+    position:absolute;left:16px;bottom:96px;background:var(--panel);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);padding:12px;display:none;grid-template-columns:repeat(8,38px);gap:2px;z-index:20;
+    max-height:min(340px,52dvh);overflow-y:auto;overscroll-behavior:contain;
+  }
+  .emoji-pop .emoji-head{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:2px 4px 6px}
+  .emoji-pop.open{display:grid}
+  .emoji-pop button{font-size:21px;height:38px;border-radius:10px}
+  .emoji-pop button:hover{background:var(--hover)}
+
+  /* ---------- right: info panel ---------- */
+  .info{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:24px 20px;min-height:0}
+  .info .hero{text-align:center;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .info .hero .avatar{margin:0 auto}
+  .info .hero h3{font-family:"Sora",sans-serif;font-size:17px;line-height:1.3;margin-top:12px;letter-spacing:-.01em;overflow-wrap:break-word}
+  .info .hero p{font-size:12.8px;color:var(--muted);font-weight:700;margin-top:3px}
+  .info .hero .status{
+    display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:11.5px;font-weight:800;
+    background:var(--panel-2);border:1px solid var(--line);padding:5px 12px;border-radius:99px;
+  }
+  .status i{width:8px;height:8px;border-radius:50%}
+  .info h4{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:20px 0 10px}
+  .kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;font-weight:600}
+  .kv span{color:var(--muted)} .kv b{text-align:right}
+  .member{display:flex;align-items:center;gap:10px;padding:7px 0}
+  .member .mmeta{flex:1;min-width:0}
+  .member b{font-size:13.3px;display:block;line-height:1.3;overflow-wrap:break-word}
+  .member span{font-size:11.5px;color:var(--muted);font-weight:700}
+  .role-tag{font-size:10px;font-weight:800;color:var(--brand);background:var(--active);padding:2.5px 8px;border-radius:99px}
+  .shared{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:8px;border-radius:13px;transition:.13s}
+  .shared:hover{background:var(--hover)}
+  .shared .file-ico{width:38px;height:38px;flex-basis:38px;border-radius:10px;font-size:9.5px}
+  .shared b{font-size:12.8px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .shared span{font-size:11px;color:var(--muted);font-weight:700}
+  .shared .smeta{flex:1;min-width:0}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:#141a2a;color:#fff;font-size:13px;font-weight:700;
+    padding:11px 18px;border-radius:99px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.25s;z-index:60;
+    max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1180px){
+    .shell{grid-template-columns:320px minmax(0,1fr)}
+    .info{display:none}
+    .info.open{display:block;position:absolute;right:0;top:62px;bottom:0;width:304px;z-index:25;box-shadow:var(--shadow)}
+  }
+  .brand h1 .hide-m{color:inherit}
+  @media (max-width:720px){
+    .hide-m{display:none}
+    .topbar{gap:10px;padding:0 12px}
+    .brand h1{font-size:15px}
+    .top-search{display:none}
+    .brand small{display:none}
+    .me .who{display:none}
+    .shell{grid-template-columns:minmax(0,1fr)}
+    .sidebar{border-right:0}
+    .convo{display:none}
+    body.chat-open .sidebar{display:none}
+    body.chat-open .convo{display:flex}
+    .back-btn{display:grid}
+    .messages{padding:16px 14px 10px}
+    .msg{max-width:88%}
+    .demo-pill{display:none}
+    .emoji-pop{left:8px;grid-template-columns:repeat(8,36px);padding:10px}
+    .emoji-pop button{height:36px;font-size:20px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ======= TOP BAR ======= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>Skill<span>Graphics</span> <span class="hide-m">Office </span>Messenger</h1>
+        <small>skillgraphics.biz · Private office network</small>
+      </div>
+    </div>
+    <span class="demo-pill">DEMO</span>
+
+    <label class="top-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="text" placeholder="🔍 Search employee…" autocomplete="off">
+    </label>
+
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark / light mode" title="Dark / light mode">
+      <svg id="themeIcon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+    </button>
+
+    <div class="me">
+      <div class="who"><b>Mamunnur Rashid</b><span>Admin · EMP-1001 · <span class="change-photo">Change photo</span></span></div>
+      <button class="my-avatar-btn" id="myAvatarBtn" aria-label="Change your profile picture" title="Change photo">
+        <span class="avatar" id="myAvatar" style="width:42px;height:42px;font-size:14px;background:#5b5bd6">MR<span class="dot online"></span></span>
+        <span class="cam-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span>
+      </button>
+      <input type="file" id="photoInput" accept="image/*" hidden>
+    </div>
+  </header>
+
+  <div class="shell">
+
+    <!-- ======= LEFT: CHAT LIST ======= -->
+    <aside class="sidebar">
+      <div class="side-head"><h2>💬 Chats</h2><span class="count" id="onlineCount"></span></div>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-tab="all">💬 All</button>
+        <button class="tab" data-tab="person">👤 Employees</button>
+        <button class="tab" data-tab="unread">🔔 Unread</button>
+      </div>
+      <div class="chat-list" id="chatList"></div>
+    </aside>
+
+    <!-- ======= CENTER: CONVERSATION ======= -->
+    <main class="convo">
+      <div class="convo-head" id="convoHead"></div>
+      <div id="pinnedSlot"></div>
+      <div class="messages" id="messages"></div>
+
+      <div class="composer">
+        <div class="emoji-pop" id="emojiPop"></div>
+        <div class="composer-row">
+          <button class="round-btn" id="emojiBtn" aria-label="Emoji" title="Emoji" style="font-size:20px;line-height:1">😊</button>
+          <button class="round-btn" id="attachBtn" aria-label="Attach file" title="Attach file">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 5a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.85 1.85 0 0 1-2.6-2.6L14.5 8.7"/></svg>
+          </button>
+          <div class="input-wrap">
+            <textarea id="input" rows="1" placeholder="Message…"></textarea>
+            <button class="send-btn" id="sendBtn" aria-label="Send message" title="Send">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21.8 12 3.4 3.6l2.9 6.9L17 12 6.3 13.5l-2.9 6.9Z"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="composer-note">Demo preview — desktop app-er interface. Real chat cholbe office server-e.</p>
+      </div>
+    </main>
+
+    <!-- ======= RIGHT: INFO ======= -->
+    <aside class="info" id="infoPanel"></aside>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- data: Sirajganj Team roster (59) ---------------- */
+  var TEAMS = {
+    qc:  "QC Team",
+    adv: "Advanced Graphic Designer Team",
+    sen: "Senior Graphic Designer Team",
+    fix: "Fix Evening (Project P2M)"
+  };
+  var SHIFT_TIME = {
+    Morning: "Morning · 7:00 AM–3:00 PM",
+    Evening: "Evening · 3:00 PM–11:00 PM",
+    Night:   "Night · 11:00 PM–7:00 AM"
+  };
+  /* [key, name, designation, team, shift] */
+  var ROSTER = [
+    /* QC Team — Morning */
+    ["anondo","Anondo Kumar Shill","Sr. QC","qc","Morning",""],
+    ["abir","Abir Hasan Nirob","Trainer & Associate QC","qc","Morning",""],
+    ["abdul-aziz","Abdul Aziz (Najir)","Associate QC","qc","Morning",""],
+    ["manirul","Manirul Islam","Associate SL","qc","Morning",""],
+    ["shimul","Shimul Kumar","QC Trainee","qc","Morning",""],
+    /* QC Team — Evening */
+    ["mottaleb","Mottaleb","APM-QC","qc","Evening",""],
+    ["imran","Imran Hossain","Asst. QC","qc","Evening",""],
+    ["afsar","Afsar Ali","Associate QC","qc","Evening",""],
+    ["sagor","Sagor Ali","Associate SL","qc","Evening",""],
+    ["abu-sayed","Abu Sayed Islam","QC Trainee","qc","Evening",""],
+    /* QC Team — Night */
+    ["ershad","Ershad","Associate QC","qc","Night",""],
+    /* Advanced Graphic Designer Team */
+    ["sumon-saha","Sumon Chandra Saha","Advance Designer","adv","Morning",""],
+    ["moinul","Md. Moinul Islam","Advance Designer","adv","Morning",""],
+    ["sumon-das","Sumon Chandra Das","Advance Designer","adv","Morning",""],
+    ["mominul","Md. Mominul Islam","Advance Designer","adv","Morning",""],
+    ["khairul","Md. Khairul Islam","Advance Designer","adv","Morning",""],
+    ["abdur-rahim","Md. Abdur Rahim","Advance Designer","adv","Morning",""],
+    ["sadhon","Sadhon Chandra Ray","Advance Designer","adv","Evening",""],
+    ["zahidul","Zahidul Islam","Advance Designer","adv","Evening",""],
+    ["taiyab","Taiyab Ali","Advance Designer","adv","Evening",""],
+    ["anwar","Anwar Hossain","Advance Designer","adv","Evening",""],
+    ["mostafizur","Mostafizur Rahaman","Advance Designer","adv","Evening",""],
+    ["sabbir","Md. Sabbir Hossain","Advance Designer","adv","Night",""],
+    ["rezaul","Md. Rezaul Karim","Advance Designer","adv","Night",""],
+    ["shajahan","Md. Shajahan Mia","Advance Designer","adv","Night",""],
+    /* Senior Graphic Designer Team */
+    ["khalek","Md. Khalek Hossain","Senior Designer","sen","Morning",""],
+    ["weadul","Md. Weadul Mia","Senior Designer","sen","Morning",""],
+    ["arif","Md. Arif Hossain","Senior Designer","sen","Morning",""],
+    ["mamunur-rasid","Md. Mamunur Rasid","Senior Designer","sen","Morning",""],
+    ["masud","Md. Masud Rana","Senior Designer","sen","Morning",""],
+    ["tareq","Md. Tareq Hossain","Senior Designer","sen","Morning",""],
+    ["raisul","Md. Raisul Hasan","Senior Designer","sen","Morning",""],
+    ["topu","Sree Topu Chandra","Senior Designer","sen","Morning",""],
+    ["shiju","Md. Shiju Mia","Senior Designer","sen","Morning",""],
+    ["al-amin","Md. Al-Amin","Senior Designer","sen","Morning",""],
+    ["sohag","Md. Sohag","Senior Designer","sen","Morning",""],
+    ["alhaz","Md Alhaz Hossain","Senior Designer","sen","Evening",""],
+    ["hemel","Hemel Hasan","Senior Designer","sen","Evening",""],
+    ["ratan","Md. Ratan Mia","Senior Designer","sen","Evening",""],
+    ["yousuf","Yousuf Ali","Senior Designer","sen","Evening",""],
+    ["ahad","Md. Ahad Ali","Senior Designer","sen","Evening",""],
+    ["ebrahim","Md. Ebrahim Hossain","Senior Designer","sen","Night",""],
+    ["anisur","Md. Anisur","Senior Designer","sen","Night",""],
+    ["rakibul-rakib","Rakibul Hasan Rakib","Senior Designer","sen","Night",""],
+    ["bipul","Md Bipul Hossain","Senior Designer","sen","Night",""],
+    ["ismail","Md. Ismail Hossain","Senior Designer","sen","Night",""],
+    ["kawsar","Md. Kawsar Ahmed","Senior Designer","sen","Night",""],
+    /* Fix Evening — Project P2M */
+    ["rashedul","Md. Rashedul Islam","Project P2M","fix","Evening",""],
+    ["jobayer","Md. Jobayer","Project P2M","fix","Evening",""],
+    ["ayub","Md. Ayub Ali","Project P2M","fix","Evening",""],
+    ["anishur","Md. Anishur Rahman","Project P2M","fix","Evening",""],
+    ["kabil","Md. Kabil Mia","Project P2M","fix","Evening",""],
+    ["apurbo","Apurbo Chakroborty","Project P2M","fix","Evening",""],
+    ["forhad","Md. Forhad Islam","Project P2M","fix","Evening",""],
+    ["wakil","Md. Wakil Rayhan","Project P2M","fix","Evening",""],
+    ["alomgir","Md Alomgir Hossain","Project P2M","fix","Evening",""],
+    ["raihan","Raihan Ali","Senior Designer","fix","Evening",""],
+    ["mamun-sheikh","Md. Mamun Sheikh","QC Trainee","fix","Evening",""],
+    ["hamidur","Md. Hamidur Rahman","QC Trainee","fix","Evening",""]
+  ];
+
+  var PALETTE = ["#0a7ea4","#c2255c","#e8590c","#2f9e44","#7048e8","#d6336c","#1098ad","#5f3dc4","#f08c00","#1971c2","#a61e4d","#087f5b"];
+  var PEOPLE = {};
+  ROSTER.forEach(function(r, i){
+    var shift = r[4], presence, seen = "";
+    if (shift === "Evening"){
+      presence = (i % 6 === 5) ? "away" : "online";
+      if (presence === "away") seen = "Away · " + (8 + (i % 4) * 7) + " min";
+    } else if (shift === "Morning"){
+      presence = "offline"; seen = "Last seen 3:" + (10 + (i % 5) * 9) + " PM";
+    } else {
+      presence = "offline"; seen = "Last seen 7:" + (5 + (i % 5) * 9) + " AM";
+    }
+    var display = r[1].toUpperCase();
+    if (r[3] === "qc" || r[2] === "QC Trainee") display += " (" + r[2] + ")";
+    PEOPLE[r[0]] = {
+      name: display, role: r[2], team: r[3], dept: TEAMS[r[3]], shift: shift,
+      id: "EMP-" + (1002 + i), color: PALETTE[i % PALETTE.length],
+      presence: presence, seen: seen
+    };
+  });
+
+  function initials(name){
+    var parts = name.split(" ").filter(function(w){ return w.charAt(0) !== "("; });
+    if (parts.length === 1) return name.slice(0, 2).toUpperCase();
+    return parts.map(function(w){ return w[0]; }).slice(0, 2).join("").toUpperCase();
+  }
+
+  var chats = [];
+
+  /* one-to-one chats for every roster member (Mamunnur Rasid = logged-in Admin) */
+  var TEMPLATES = {
+    qc: [
+      ["Ajker batch-er QC check sesh korechi ✅","Report ta pathiye diyechi 📊, dekhe nio 👀"],
+      ["Koyekta file-e correction lagbe 📝, list korechi.","Designer ke janiye diyechi 📩"],
+      ["Shift-er kaj bujhiye niyechi 🤝","Kono problem hole janabo 👍"]
+    ],
+    adv: [
+      ["Design file ta ready 🎨, check kore janio 👀","Final version ta upload kore diyechi 📤"],
+      ["Client-er revision ta bosiye diyechi ✅","Notun version ta dekho to ✨"],
+      ["Kaj ta pray sesh ⏳, ektu por pathacchi.","File gula sajiye rekhechi 📁"]
+    ],
+    sen: [
+      ["Senior design file ta ready 🎨","QC check-er jonno pathiye diyechi 🔍"],
+      ["Banner-er final version ta hoye geche ✅","Drive-e upload korechi 📁"],
+      ["Client feedback onujayi change korechi ✏️","Dekhe janio thik ache kina 👍"]
+    ],
+    fix: [
+      ["P2M project-er fix gula cholche 🛠️","Sesh hole update dicchi 👍"],
+      ["Amar vag-er file gula sesh korechi ✅","Check kore janio 👀"],
+      ["Fix list-er kaj agacche 💪","Ajkei sesh hobe in sha Allah 🤲"]
+    ]
+  };
+  var PERSON_REPLIES = [
+    ["Ha bhaiya, bujhlam 👍 Ekhoni kore dicchi.","Thik ache, check kore janacchi 🔍","Ok bhaiya ✅ kal sokalei peye jaba."],
+    ["Thik ache bhaiya 😊","Ha, ami ready achi 💪","Bujhlam, dhonnobad bhaiya 🙏"],
+    ["Ha bhaiya, kaj cholche 🎨","Sesh holei janiye dibo ✅","Ok, note kore nilam 📝"]
+  ];
+  var FEATURED = {
+    "mottaleb": {unread:2, time:"8:52 PM", preview:"Evening batch-er QC report ready ✅",
+      messages:[
+        {from:"me", text:"Mottaleb, evening shift-er QC status ki? 🔍", time:"8:20 PM", status:"read"},
+        {from:"mottaleb", text:"Bhaiya, pray sesh ⏳ 10 ta file-e correction chilo, designer-ra thik korche 🛠️", time:"8:44 PM"},
+        {from:"mottaleb", text:"Evening batch-er QC report ready ✅, pathiye diyechi 📊", time:"8:52 PM", reactions:[{e:"👍",n:1}]}
+      ]},
+    "anondo": {unread:0, time:"2:40 PM", preview:"Morning QC report diyechi 📊",
+      messages:[
+        {from:"anondo", text:"Bhaiya, morning shift-er QC check sesh ✅", time:"2:36 PM"},
+        {from:"anondo", text:"Morning QC report diyechi 📊, 4 ta file-e correction lagbe 📝", time:"2:40 PM"}
+      ]},
+    "sumon-saha": {unread:1, time:"2:50 PM", preview:"Advanced design kaj handover diyechi 🤝",
+      messages:[
+        {from:"sumon-saha", text:"Bhaiya, advanced design kaj sesh 🎨", time:"2:47 PM"},
+        {from:"sumon-saha", text:"Kaj handover diyechi evening shift ke 🤝", time:"2:50 PM"}
+      ]},
+    "khalek": {unread:0, time:"2:12 PM", preview:"Eid campaign banner ajkei lagbe ⏰",
+      messages:[
+        {from:"khalek", text:"Assalamu alaikum 🙏 Eid campaign banner-er kaj ta diyechi 🎨", time:"2:10 PM"},
+        {from:"khalek", text:"Eid campaign banner ajkei lagbe ⏰, evening shift follow up korbe 👀", time:"2:12 PM"}
+      ]},
+    "alhaz": {unread:2, time:"8:47 PM", preview:"Banner ta ready, dekho to 🎨",
+      messages:[
+        {from:"alhaz", text:"Bhaiya, banner-er post size ta baniye felechi ✅", time:"8:31 PM"},
+        {from:"alhaz", text:"Banner ta ready, dekho to 🎨 — story size tao diye dilam ✨", time:"8:47 PM", reactions:[{e:"❤️",n:1}]}
+      ]},
+    "raihan": {unread:1, time:"8:58 PM", preview:"P2M fix gula ajkei sesh hobe 💪",
+      messages:[
+        {from:"raihan", text:"Bhaiya, P2M fix-er kaj valo agacche 💪", time:"8:55 PM"},
+        {from:"raihan", text:"P2M fix gula ajkei sesh hobe in sha Allah 🤲", time:"8:58 PM"}
+      ]}
+  };
+
+  ROSTER.forEach(function(r, i){
+    var key = r[0];
+    if (key === "mamunur-rasid") return;
+    var p = PEOPLE[key];
+    var f = FEATURED[key];
+    if (f){
+      chats.push({id:key, type:"person", person:key, unread:f.unread, time:f.time,
+        preview:f.preview, messages:f.messages, replies:PERSON_REPLIES[i % 3]});
+      return;
+    }
+    var pair = TEMPLATES[p.team][i % 3];
+    var time = p.shift === "Evening" ? "8:" + (10 + (i % 5) * 9) + " PM"
+             : p.shift === "Morning" ? "2:" + (15 + (i % 5) * 8) + " PM"
+             : "6:" + (20 + (i % 5) * 7) + " AM";
+    chats.push({id:key, type:"person", person:key,
+      unread:(i % 11 === 0) ? 1 : 0, time:time, preview:pair[1],
+      messages:[
+        {from:key, text:pair[0], time:time},
+        {from:key, text:pair[1], time:time}
+      ],
+      replies:PERSON_REPLIES[i % 3]});
+  });
+
+  /* ---------------- helpers ---------------- */
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function linkify(s){
+    return esc(s).replace(/(https?:\/\/[^\s]+|skillgraphics\.biz)/g, function(m){
+      var href = m.indexOf("http") === 0 ? m : "https://" + m;
+      return '<a href="' + href + '" target="_blank" rel="noopener">' + m + "</a>";
+    });
+  }
+  function nowTime(){
+    var d = new Date(), h = d.getHours(), m = d.getMinutes();
+    var ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12;
+    return h + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+  }
+  function chatName(c){ return PEOPLE[c.person].name; }
+  function chatColor(c){ return PEOPLE[c.person].color; }
+  function chatPresence(c){ return PEOPLE[c.person].presence; }
+  function presenceLabel(c){
+    var p = PEOPLE[c.person];
+    if (p.presence === "online") return "🟢 Online now";
+    return p.seen || p.presence;
+  }
+  function avatarHTML(name, color, size, presence){
+    return '<div class="avatar" style="width:' + size + 'px;height:' + size +
+      'px;font-size:' + Math.round(size * .36) + 'px;background:' + color + '">' + initials(name) +
+      (presence ? '<span class="dot ' + presence + '"></span>' : "") + "</div>";
+  }
+
+  var myPhoto = null;
+  function myAvatarHTML(size){
+    var inner = myPhoto ? '<img src="' + myPhoto + '" alt="Your profile picture">' : "MR";
+    return '<div class="avatar" style="width:' + size + 'px;height:' + size +
+      'px;font-size:' + Math.round(size * .36) + 'px;background:#5b5bd6">' + inner +
+      '<span class="dot online"></span></div>';
+  }
+
+  var activeId = "anondo";
+  var tab = "all", query = "";
+  function activeChat(){ return chats.filter(function(c){ return c.id === activeId; })[0]; }
+
+  /* ---------------- chat list ---------------- */
+  function renderList(){
+    var online = Object.keys(PEOPLE).filter(function(k){ return k !== "mamunur-rasid" && PEOPLE[k].presence === "online"; }).length;
+    $("onlineCount").textContent = "🟢 " + online + " online";
+
+    var list = chats.filter(function(c){
+      if (tab === "person" && c.type !== "person") return false;
+      if (tab === "unread" && !c.unread) return false;
+      if (query){
+        var pp = PEOPLE[c.person];
+        var hay = chatName(c).toLowerCase() + " " + pp.role.toLowerCase() + " " + pp.dept.toLowerCase() + " " + pp.shift.toLowerCase();
+        if (hay.indexOf(query) === -1) return false;
+      }
+      return true;
+    });
+
+    if (!list.length){
+      $("chatList").innerHTML = '<div class="empty-list">🔍 Kono chat pawa gelo na.<br>Onno name diye search koro.</div>';
+      return;
+    }
+    $("chatList").innerHTML = list.map(function(c){
+      var badge = c.unread ? '<span class="badge">' + (c.unread > 9 ? "9+" : c.unread) + "</span>" : "";
+      var sub = '<span class="presence-txt' + (chatPresence(c) === "online" ? " on" : "") + '">' + presenceLabel(c) + " · " + esc(PEOPLE[c.person].role) + "</span>";
+      return '<button class="chat-item' + (c.id === activeId ? " on" : "") + (c.unread ? " unread" : "") + '" data-chat="' + c.id + '">' +
+        avatarHTML(chatName(c), chatColor(c), 50, chatPresence(c)) +
+        '<span class="meta"><span class="row1"><span class="name">' + esc(chatName(c)) + '</span>' +
+        '<span class="time">' + esc(c.time) + "</span></span>" +
+        '<span class="row2"><span class="preview">' + esc(c.preview) + "</span>" + badge + "</span>" +
+        sub + "</span></button>";
+    }).join("");
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-chat]"), function(el){
+      el.addEventListener("click", function(){ openChat(el.getAttribute("data-chat")); });
+    });
+  }
+
+  /* ---------------- conversation ---------------- */
+  function ticksHTML(status){
+    if (!status) return "";
+    var read = status === "read";
+    return '<span class="ticks' + (read ? " read" : "") + '" title="' + status + '">' +
+      (status === "sent" ? "✓" : "✓✓") + "</span> " + (read ? "Seen" : status === "delivered" ? "Delivered" : "Sent");
+  }
+
+  function messageHTML(c, m, idx){
+    var me = m.from === "me";
+    var sender = me ? null : PEOPLE[m.from];
+    var body = "";
+    if (m.type === "image"){
+      body = '<div class="img-card"><div class="img-art"><small>SKILLGRAPHICS · CAMPAIGN</small>' +
+        "<h3>EID SALE<br><em>up to 50% OFF</em></h3><p>skillgraphics.biz</p></div>" +
+        '<div class="img-cap"><span>🖼️ ' + esc(m.caption || "image.png") + "</span><span>👁️ Preview</span></div></div>";
+    } else if (m.type === "file"){
+      body = '<button class="file-card" data-file="' + esc(m.file.name) + '">' +
+        '<span class="file-ico" style="background:' + m.file.color + '">' + m.file.ext + "</span>" +
+        '<span class="fmeta"><b>' + esc(m.file.name) + "</b><span>" + m.file.ext + " file · " + m.file.size + "</span></span>" +
+        '<span class="dl"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg></span></button>';
+    } else {
+      body = '<div class="bubble">' + linkify(m.text) + "</div>";
+    }
+    var reactionsHTML = (m.reactions && m.reactions.length)
+      ? '<div class="reactions">' + m.reactions.map(function(r, ri){
+          return '<button type="button" class="reaction' + (r.mine ? " mine" : "") + '" data-react="' + idx + ":" + ri +
+            '" aria-label="Reaction ' + r.e + '">' + r.e + " <b>" + r.n + "</b></button>";
+        }).join("") + "</div>"
+      : "";
+    return '<div class="msg' + (me ? " me" : "") + '">' +
+      (me ? "" : avatarHTML(sender.name, sender.color, 32, null)) +
+      '<div class="stack">' + body + reactionsHTML +
+      '<div class="stamp">' + esc(m.time) + (me ? " · " + ticksHTML(m.status) : "") + "</div></div></div>";
+  }
+
+  function renderConvo(){
+    var c = activeChat();
+    var sub = presenceLabel(c) + " · " + PEOPLE[c.person].role;
+    $("convoHead").innerHTML =
+      '<button class="icon-btn back-btn" id="backBtn" aria-label="Back to chats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>' +
+      avatarHTML(chatName(c), chatColor(c), 44, chatPresence(c)) +
+      '<div class="who"><b>' + esc(chatName(c)) + '</b><span class="' + (chatPresence(c) === "online" ? "on" : "") + '">' + esc(sub) + "</span></div>" +
+      '<div class="head-actions">' +
+      '<button class="icon-btn" id="infoBtn" aria-label="Chat info" title="Chat info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg></button>' +
+      "</div>";
+
+    $("pinnedSlot").innerHTML = c.pinned
+      ? '<button class="pinned" id="pinnedBar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5b5bd6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 7 3 3H7l3-3-1-7ZM12 14v7"/></svg><b>Pinned</b><span>' + esc(c.pinned) + "</span></button>"
+      : "";
+
+    $("messages").innerHTML = '<div class="day">📅 Today</div>' +
+      c.messages.map(function(m, i){ return messageHTML(c, m, i); }).join("");
+    scrollBottom();
+
+    $("input").placeholder = "💬 Message " + chatName(c) + "…";
+
+    var back = $("backBtn");
+    if (back) back.addEventListener("click", function(){ document.body.classList.remove("chat-open"); });
+    $("infoBtn").addEventListener("click", function(){ $("infoPanel").classList.toggle("open"); });
+    var pin = $("pinnedBar");
+    if (pin) pin.addEventListener("click", function(){ toast("📌 Pinned: " + c.pinned); });
+    bindMessageActions();
+  }
+
+  function bindMessageActions(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-react]"), function(el){
+      if (el.getAttribute("data-bound")) return;
+      el.setAttribute("data-bound", "1");
+      el.addEventListener("click", function(){
+        var parts = el.getAttribute("data-react").split(":");
+        var msg = activeChat().messages[Number(parts[0])];
+        if (!msg || !msg.reactions) return;
+        var r = msg.reactions[Number(parts[1])];
+        if (!r) return;
+        r.mine = !r.mine;
+        r.n += r.mine ? 1 : -1;
+        renderConvo();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-file]"), function(el){
+      el.addEventListener("click", function(){ toast("📁 " + el.getAttribute("data-file") + " — download desktop app theke hobe (demo)."); });
+    });
+  }
+
+  function scrollBottom(){
+    var box = $("messages");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  /* ---------------- info panel ---------------- */
+  function renderInfo(){
+    var c = activeChat();
+    var files = [];
+    c.messages.forEach(function(m){
+      if (m.type === "file") files.push(m.file);
+      if (m.type === "image") files.push({ext:"PNG", name:"eid-banner-v2.png", size:"2.4 MB", color:"#2f9e44"});
+    });
+    if (!files.length) files.push({ext:"PDF", name:"office-notice.pdf", size:"412 KB", color:"#e03131"});
+
+    var heroSub, statusTxt, statusColor, details;
+      var p = PEOPLE[c.person];
+      heroSub = p.role + " · " + p.dept;
+      statusTxt = presenceLabel(c);
+      statusColor = p.presence === "online" ? "#22c55e" : p.presence === "away" ? "#f5a623" : "#aab3c5";
+      details = '<div class="kv"><span>Employee ID</span><b>' + p.id + "</b></div>" +
+        '<div class="kv"><span>Department</span><b>' + esc(p.dept) + "</b></div>" +
+        '<div class="kv"><span>Role</span><b>' + esc(p.role) + "</b></div>" +
+        '<div class="kv"><span>Shift</span><b>' + esc(SHIFT_TIME[p.shift]) + "</b></div>" +
+        '<div class="kv"><span>Account</span><b>Active</b></div>';
+
+    $("infoPanel").innerHTML =
+      '<div class="hero">' + avatarHTML(chatName(c), chatColor(c), 84, chatPresence(c)) +
+      "<h3>" + esc(chatName(c)) + "</h3><p>" + esc(heroSub) + "</p>" +
+      '<span class="status"><i style="background:' + statusColor + '"></i>' + esc(statusTxt) + "</span></div>" +
+      "<h4>👤 Employee info</h4>" + details +
+      "<h4>📁 Shared files</h4>" +
+      files.map(function(f){
+        return '<button class="shared" data-file="' + esc(f.name) + '">' +
+          '<span class="file-ico" style="background:' + f.color + '">' + f.ext + "</span>" +
+          '<span class="smeta"><b>' + esc(f.name) + "</b><span>" + f.size + "</span></span></button>";
+      }).join("");
+    bindMessageActions();
+  }
+
+  /* ---------------- open / send / reply ---------------- */
+  function openChat(id){
+    activeId = id;
+    var c = activeChat();
+    c.unread = 0;
+    document.body.classList.add("chat-open");
+    renderList(); renderConvo(); renderInfo();
+  }
+
+  var replyIdx = {};
+  function scheduleReply(c){
+    var replierKey = c.person;
+    var replier = PEOPLE[replierKey];
+    if (replier.presence === "offline") return;
+
+    setTimeout(function(){
+      if (c.id !== activeId) return;
+      var t = document.createElement("div");
+      t.className = "typing"; t.id = "typingRow";
+      t.innerHTML = avatarHTML(replier.name, replier.color, 32, null) +
+        '<div class="tb"><i></i><i></i><i></i></div>';
+      $("messages").appendChild(t);
+      scrollBottom();
+    }, 900);
+
+    setTimeout(function(){
+      var row = $("typingRow");
+      if (row) row.remove();
+      replyIdx[c.id] = (replyIdx[c.id] || 0);
+      var text = c.replies[replyIdx[c.id] % c.replies.length];
+      replyIdx[c.id]++;
+      c.messages.push({from: replierKey, text: text, time: nowTime()});
+      c.preview = text;
+      c.time = nowTime();
+      if (c.id === activeId){ renderConvo(); }
+      else { c.unread = (c.unread || 0) + 1; }
+      renderList();
+    }, 2600);
+  }
+
+  function pushMyMessage(m, previewText){
+    var c = activeChat();
+    m.from = "me"; m.time = nowTime(); m.status = "sent";
+    c.messages.push(m);
+    c.preview = "You: " + previewText;
+    c.time = m.time;
+    renderConvo(); renderList(); renderInfo();
+    setTimeout(function(){ m.status = "delivered"; if (c.id === activeId) renderConvo(); }, 700);
+    setTimeout(function(){ m.status = "read"; if (c.id === activeId) renderConvo(); }, 1800);
+    scheduleReply(c);
+  }
+
+  function sendText(){
+    var input = $("input");
+    var text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    autoGrow(); syncSend();
+    pushMyMessage({text: text}, text);
+  }
+
+  /* ---------------- composer wiring ---------------- */
+  var input = $("input");
+  function autoGrow(){
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 110) + "px";
+  }
+  function syncSend(){ $("sendBtn").classList.toggle("ready", !!input.value.trim()); }
+  input.addEventListener("input", function(){ autoGrow(); syncSend(); });
+  input.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendText(); }
+  });
+  $("sendBtn").addEventListener("click", sendText);
+
+  var EMOJIS = [
+    "😊","😂","🤣","😍","🥰","😎","🤔","😅","🙂","😉","😴","🤯",
+    "👍","👎","👏","🙏","🤝","👌","✌️","💪","👀","🙌","🫡","👋",
+    "❤️","🔥","🎉","✨","⭐","💯","🚀","🎯","🏆","💡","⚡","🌙",
+    "✅","❌","⏰","📌","📁","📎","📸","🎨","💼","📊","📝","📩",
+    "🖼️","📤","📥","🔍","🛠️","⚠️","💬","🔔","📅","🟢","🌅","🌇",
+    "☕","🍵","🎂","🌸","😇","🥳","😮","😢","🫶","🤲","💐","🎁"
+  ];
+  $("emojiPop").innerHTML = '<div class="emoji-head">😊 Emoji — click kore bosao</div>' +
+    EMOJIS.map(function(e){ return "<button type='button' aria-label='Insert emoji " + e + "'>" + e + "</button>"; }).join("");
+  Array.prototype.forEach.call($("emojiPop").querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){
+      input.value += b.textContent;
+      autoGrow(); syncSend(); input.focus();
+    });
+  });
+  $("emojiBtn").addEventListener("click", function(e){
+    e.stopPropagation();
+    $("emojiPop").classList.toggle("open");
+  });
+  document.addEventListener("click", function(e){
+    if (!$("emojiPop").contains(e.target)) $("emojiPop").classList.remove("open");
+  });
+
+  var attachPool = [
+    {ext:"PDF", name:"client-brief.pdf", size:"1.8 MB", color:"#e03131"},
+    {ext:"PSD", name:"banner-v3.psd", size:"62.4 MB", color:"#31a8ff"},
+    {ext:"ZIP", name:"product-photos.zip", size:"148 MB", color:"#f08c00"},
+    {ext:"DOCX", name:"meeting-notes.docx", size:"96 KB", color:"#2b579a"}
+  ];
+  var attachIdx = 0;
+  $("attachBtn").addEventListener("click", function(){
+    var f = attachPool[attachIdx++ % attachPool.length];
+    pushMyMessage({type:"file", file:f}, "📎 " + f.name);
+    toast("✅ " + f.name + " pathano holo (demo file).");
+  });
+
+
+  /* ---------------- search / tabs / theme ---------------- */
+  $("search").addEventListener("input", function(){
+    query = this.value.trim().toLowerCase();
+    renderList();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"), function(t){
+    t.addEventListener("click", function(){
+      tab = t.getAttribute("data-tab");
+      Array.prototype.forEach.call(document.querySelectorAll("#tabs .tab"), function(x){
+        x.classList.toggle("on", x === t);
+      });
+      renderList();
+    });
+  });
+
+  var SUN = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>';
+  var MOON = '<path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/>';
+  function setTheme(dark){
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    $("themeIcon").innerHTML = dark ? SUN : MOON;
+  }
+  setTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  $("themeBtn").addEventListener("click", function(){
+    setTheme(document.documentElement.getAttribute("data-theme") !== "dark");
+  });
+
+  /* ---------------- toast ---------------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+  }
+
+  /* ---------------- profile picture ---------------- */
+  $("myAvatarBtn").addEventListener("click", function(){ $("photoInput").click(); });
+  $("photoInput").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    if (file.type.indexOf("image/") !== 0){ toast("🖼️ Sudhu image file select koro."); return; }
+    if (myPhoto) URL.revokeObjectURL(myPhoto);
+    myPhoto = URL.createObjectURL(file);
+    $("myAvatar").innerHTML = '<img src="' + myPhoto + '" alt="Your profile picture"><span class="dot online"></span>';
+    renderInfo();
+    toast("📸 Profile picture bodle geche (demo preview).");
+  });
+
+  /* ---------------- init ---------------- */
+  renderList(); renderConvo(); renderInfo();
+})();
+</script>
+</body>
+</html>
