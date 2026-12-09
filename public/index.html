@@ -14,6 +14,10 @@ button{font:inherit;cursor:pointer}input{font:inherit}
 .card input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
 .btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:11px 16px;width:100%;margin-top:18px;font-weight:600}
 .err{color:#d63031;font-size:13px;min-height:18px;margin-top:10px}
+.row2{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px}
+.row2 label{display:flex;gap:6px;align-items:center;color:var(--muted);margin:0;cursor:pointer}
+.row2 a{color:var(--brand);text-decoration:none;cursor:pointer}
+.ok{color:#2f9e44;font-size:13px;min-height:18px;margin-top:10px}
 #app{display:none;height:100%;grid-template-columns:340px 1fr}
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .top{padding:14px 16px;border-bottom:1px solid var(--line);background:var(--top)}
@@ -53,7 +57,8 @@ main{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
 <h1>💬 SkillGraphics</h1><p>Office Messenger — sign in with your username</p>
 <label>Username</label><input id="lu" autocomplete="username" placeholder="e.g. mottaleb">
 <label>Password</label><input id="lp" type="password" autocomplete="current-password">
-<button class="btn" id="lbtn">Sign in</button><div class="err" id="lerr"></div>
+<div class="row2"><label><input type="checkbox" id="remember" checked> Remember me</label><a id="forgot">Forgot password?</a></div>
+<button class="btn" id="lbtn">Sign in</button><div class="err" id="lerr"></div><div class="ok" id="lok"></div>
 </div></div>
 
 <div id="app">
@@ -61,7 +66,7 @@ main{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
 <div class="top"><h2>💬 Chats</h2><div class="me" id="me"></div>
 <input id="search" placeholder="Search employees…">
 <div class="tools"><button data-f="all" class="on">All</button><button data-f="unread">🔔 Unread</button>
-<button id="theme">🌙</button><button id="logout">Logout</button></div></div>
+<button id="theme">🌙</button><button id="logout">Logout</button><button id="reqbtn" style="display:none">🔑 Reset requests</button></div></div>
 <div id="list"></div>
 </aside>
 <main>
@@ -97,10 +102,35 @@ async function api(path,opts={}){const r=await fetch(path,{headers:{'Content-Typ
 
 async function login(){
   $('lerr').textContent='';
-  try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lu').value,password:$('lp').value})});
+  try{const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('lu').value,password:$('lp').value,remember:$('remember').checked})});
   me=d.user;enter();}catch(e){$('lerr').textContent=e.message;}
 }
 $('lbtn').onclick=login;$('lp').onkeydown=e=>{if(e.key==='Enter')login();};
+$('forgot').onclick=async()=>{
+  const u=$('lu').value.trim();
+  $('lerr').textContent='';$('lok').textContent='';
+  if(!u){$('lerr').textContent='Type your username first, then tap Forgot password';$('lu').focus();return;}
+  try{await api('/api/forgot',{method:'POST',body:JSON.stringify({username:u})});
+  $('lok').textContent='Request sent ✅ Ask the Admin to reset your password, then sign in with the default password.';}
+  catch(e){$('lerr').textContent=e.message;}
+};
+async function checkRequests(){
+  if(!me||!me.admin)return;
+  try{const d=await api('/api/admin/reset-requests');
+  const b=$('reqbtn');
+  if(d.requests.length){b.style.display='';b.textContent='🔑 Reset requests ('+d.requests.length+')';b.dataset.list=JSON.stringify(d.requests);}
+  else b.style.display='none';}catch(e){}
+}
+$('reqbtn').onclick=async()=>{
+  const list=JSON.parse($('reqbtn').dataset.list||'[]');
+  for(const r of list){
+    if(confirm('Reset password for '+r.name+' ('+r.username+') back to the default?')){
+      try{const d=await api('/api/admin/reset',{method:'POST',body:JSON.stringify({username:r.username})});
+      alert(r.name+': password reset. Default password: '+d.defaultPassword);}catch(e){alert(e.message);}
+    }
+  }
+  checkRequests();
+};
 
 function enter(){
   $('login').style.display='none';$('app').style.display='grid';
@@ -122,7 +152,7 @@ document.querySelectorAll('.tools button[data-f]').forEach(b=>b.onclick=()=>{
 $('search').oninput=renderList;
 $('back').onclick=()=>document.body.classList.remove('chatting');
 
-async function refresh(){try{users=(await api('/api/users')).users;renderList();}catch(e){}}
+async function refresh(){try{users=(await api('/api/users')).users;renderList();}catch(e){} checkRequests();}
 function renderList(){
   const q=$('search').value.toLowerCase();
   let list=users.filter(u=>(!q||u.name.toLowerCase().includes(q)||u.username.includes(q))&&(filter!=='unread'||u.unread>0));

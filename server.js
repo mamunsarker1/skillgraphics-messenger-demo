@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS messages(
   created_at INTEGER, read_at INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, username TEXT, created_at INTEGER);
 CREATE TABLE IF NOT EXISTS typing(username TEXT, to_user TEXT, at INTEGER, PRIMARY KEY(username,to_user));
+CREATE TABLE IF NOT EXISTS reset_requests(username TEXT PRIMARY KEY, at INTEGER);
 `);
 
 function hash(pw, salt) { return crypto.scryptSync(pw, salt, 64).toString('hex'); }
@@ -71,14 +72,22 @@ const server = http.createServer(async (req, res) => {
       return res.end(fs.readFileSync(path.join(__dirname, 'public', 'index.html')));
     }
     if (p === '/api/login' && req.method === 'POST') {
-      const {username, password} = await readBody(req);
+      const {username, password, remember} = await readBody(req);
       const u = db.prepare('SELECT * FROM users WHERE username=?').get(String(username||'').trim().toLowerCase());
       if (!u || hash(String(password||''), u.salt) !== u.pass_hash) return json(res, 401, {error:'Wrong username or password'});
       const token = crypto.randomBytes(32).toString('hex');
       db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(token, u.username, Date.now());
       db.prepare('UPDATE users SET last_seen=? WHERE username=?').run(Date.now(), u.username);
-      res.writeHead(200, {'Content-Type':'application/json','Set-Cookie':`sg_session=${token}; HttpOnly; Path=/; Max-Age=${30*86400}; SameSite=Lax`});
+      const maxAge = remember ? `; Max-Age=${30*86400}` : ''; // remember me = stay signed in 30 days; otherwise session-only
+      res.writeHead(200, {'Content-Type':'application/json','Set-Cookie':`sg_session=${token}; HttpOnly; Path=/${maxAge}; SameSite=Lax`});
       return res.end(JSON.stringify({user: pub(u)}));
+    }
+    if (p === '/api/forgot' && req.method === 'POST') {
+      const {username} = await readBody(req);
+      const uname = String(username||'').trim().toLowerCase();
+      if (uname && db.prepare('SELECT 1 FROM users WHERE username=?').get(uname))
+        db.prepare('INSERT OR REPLACE INTO reset_requests VALUES(?,?)').run(uname, Date.now());
+      return json(res, 200, {ok:true}); // same reply either way; admin sees the request and resets
     }
     const me = sessionUser(req);
     if (!me) return json(res, 401, {error:'Not logged in'});
@@ -144,12 +153,19 @@ const server = http.createServer(async (req, res) => {
       db.prepare('INSERT OR REPLACE INTO typing VALUES(?,?,?)').run(me.username, to, Date.now());
       return json(res, 200, {ok:true});
     }
+    if (p === '/api/admin/reset-requests') {
+      if (!me.is_admin) return json(res, 403, {error:'Admin only'});
+      const rows = db.prepare(`SELECT r.username, r.at, u.name FROM reset_requests r
+        JOIN users u ON u.username=r.username ORDER BY r.at`).all();
+      return json(res, 200, {requests: rows});
+    }
     if (p === '/api/admin/reset' && req.method === 'POST') {
       if (!me.is_admin) return json(res, 403, {error:'Admin only'});
       const {username} = await readBody(req);
       if (!db.prepare('SELECT 1 FROM users WHERE username=?').get(username)) return json(res,400,{error:'Unknown user'});
       setPassword(username, DEFAULT_PASSWORD, true);
       db.prepare('DELETE FROM sessions WHERE username=?').run(username);
+      db.prepare('DELETE FROM reset_requests WHERE username=?').run(username);
       return json(res, 200, {ok:true, defaultPassword: DEFAULT_PASSWORD});
     }
     return json(res, 404, {error:'Not found'});
