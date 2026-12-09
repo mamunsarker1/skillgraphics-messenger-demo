@@ -7,16 +7,16 @@
 [data-theme=dark]{--bg:#0b0e16;--panel:#151926;--line:#262d42;--ink:#eef1fb;--muted:#9aa5c0;--bubble-them:#232a3f;--hover:#1d2336;--active:#262c4d;--top:#121627}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);height:100dvh}
 button{font:inherit;cursor:pointer}input{font:inherit}
-#login{display:flex;align-items:center;justify-content:center;height:100%}
-.card{background:var(--panel);padding:32px;border-radius:18px;box-shadow:0 18px 50px rgba(20,26,60,.16);width:min(92vw,380px)}
-.card h1{font-size:22px;margin:0 0 4px}.card p{color:var(--muted);margin:0 0 20px;font-size:14px}
-.card label{font-size:13px;color:var(--muted);display:block;margin:12px 0 4px}
-.card input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
-.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:11px 16px;width:100%;margin-top:18px;font-weight:600}
+#login{display:flex;align-items:center;justify-content:center;height:100%;background:linear-gradient(160deg,#3a4a6b,#141a2a)}
+.card{background:#fff;padding:36px 40px;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.35);width:min(94vw,560px);color:#141a2a;text-align:center}
+.card h1{font-size:26px;margin:0 0 4px;font-family:Georgia,serif}.card p{color:#333;margin:0 0 22px;font-size:16px;font-weight:600}
+.card label{font-size:14px;color:#141a2a;display:block;margin:0;text-align:left;font-weight:600}
+.card input{width:100%;padding:9px 10px;border:1px solid #c9d2e0;border-radius:3px;background:#fff;color:#141a2a}.frow{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;margin-top:14px}.fbox{border:1px solid #c9d2e0;padding:22px 26px 26px}
+.btn{background:#2f9be8;color:#fff;border:0;border-radius:3px;padding:11px 16px;width:100%;margin-top:20px;font-weight:600;font-size:16px}
 .err{color:#d63031;font-size:13px;min-height:18px;margin-top:10px}
-.row2{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px}
+.row2{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px}
 .row2 label{display:flex;gap:6px;align-items:center;color:var(--muted);margin:0;cursor:pointer}
-.row2 a{color:var(--brand);text-decoration:none;cursor:pointer}
+.row2 a{color:#2f4bd8;text-decoration:none;cursor:pointer;font-weight:600}.devby{margin-top:26px;color:#333;font-size:14px;font-weight:600}
 .ok{color:#2f9e44;font-size:13px;min-height:18px;margin-top:10px}
 #app{display:none;height:100%;grid-template-columns:340px 1fr}
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
@@ -54,11 +54,15 @@ main{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
 </style></head><body>
 
 <div id="login"><div class="card">
-<h1>💬 SkillGraphics</h1><p>Office Messenger — sign in with your username</p>
-<label>Username</label><input id="lu" autocomplete="username" placeholder="e.g. mottaleb">
-<label>Password</label><input id="lp" type="password" autocomplete="current-password">
-<div class="row2"><label><input type="checkbox" id="remember" checked> Remember me</label><a id="forgot">Forgot password?</a></div>
-<button class="btn" id="lbtn">Sign in</button><div class="err" id="lerr"></div><div class="ok" id="lok"></div>
+<h1>SkillGraphics Office Messenger</h1><p>Sign in with your username</p>
+<div class="fbox">
+<div class="frow"><label>User :</label><input id="lu" autocomplete="username" placeholder="e.g. mottaleb"></div>
+<div class="frow"><label>Pass :</label><input id="lp" type="password" autocomplete="current-password"></div>
+<button class="btn" id="lbtn">Log-In</button>
+<div class="row2"><label><input type="checkbox" id="remember" checked> Remember me</label><a id="forgot">Forget Password?</a></div>
+<div class="err" id="lerr"></div><div class="ok" id="lok"></div>
+</div>
+<div class="devby">Developed By Photo Lab</div>
 </div></div>
 
 <div id="app">
